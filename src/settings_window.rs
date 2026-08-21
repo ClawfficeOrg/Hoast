@@ -7,14 +7,11 @@ use gpui::{
     WindowOptions, div, prelude::*, px, size,
 };
 use gpui_component::ActiveTheme;
-use gpui_component::button::{Button, ButtonVariants};
 use gpui_component::Root;
+use gpui_component::button::{Button, ButtonVariants};
 
 /// Opens a settings window.
-pub fn open_settings_window(
-    cx: &mut App,
-    project_name: impl Into<SharedString>,
-) {
+pub fn open_settings_window(cx: &mut App, project_name: impl Into<SharedString>) {
     let pn: SharedString = project_name.into();
     let bounds = Bounds::centered(None, size(px(420.0), px(320.0)), cx);
 
@@ -95,7 +92,8 @@ impl Render for SettingsWindow {
                     .justify_between()
                     .child(div().text_sm().child("Theme:"))
                     .child(
-                        Button::new("toggle-theme").primary()
+                        Button::new("toggle-theme")
+                            .primary()
                             .child("Toggle Dark/Light")
                             .on_click(cx.listener(|this, _, _window, cx| {
                                 this.toggle_dark_mode(cx);
@@ -103,18 +101,14 @@ impl Render for SettingsWindow {
                     ),
             )
             .child(
-                div()
-                    .flex()
-                    .flex_row()
-                    .justify_end()
-                    .mt_4()
-                    .child(
-                        Button::new("close").secondary()
-                            .child("Close")
-                            .on_click(cx.listener(|_, _, window, _| {
-                                window.remove_window();
-                            })),
-                    ),
+                div().flex().flex_row().justify_end().mt_4().child(
+                    Button::new("close")
+                        .secondary()
+                        .child("Close")
+                        .on_click(cx.listener(|_, _, window, _| {
+                            window.remove_window();
+                        })),
+                ),
             )
     }
 }
@@ -127,9 +121,7 @@ mod tests {
 
     #[gpui::test]
     fn settings_window_creates_without_panic(cx: &mut TestAppContext) {
-        let entity = cx.update(|cx| {
-            cx.new(|cx| SettingsWindow::new("Hoast".into(), cx))
-        });
+        let entity = cx.update(|cx| cx.new(|cx| SettingsWindow::new("Hoast".into(), cx)));
 
         entity.read_with(cx, |view, _| {
             assert_eq!(view.project_name.as_ref(), "Hoast");

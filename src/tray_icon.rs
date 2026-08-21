@@ -108,18 +108,17 @@ mod platform {
 
 #[cfg(target_os = "windows")]
 mod platform {
-    use std::sync::mpsc::{self, Receiver, Sender};
     use std::sync::OnceLock;
+    use std::sync::mpsc::{self, Receiver, Sender};
 
     use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
     use windows::Win32::UI::Shell::{
-        NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NIM_SETVERSION,
-        NOTIFYICONDATAW, NOTIFYICON_VERSION_4, Shell_NotifyIconW,
+        NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NIM_SETVERSION, NOTIFYICON_VERSION_4,
+        NOTIFYICONDATAW, Shell_NotifyIconW,
     };
     use windows::Win32::UI::WindowsAndMessaging::{
-        CreateWindowExW, DefWindowProcW, DestroyWindow, HWND_MESSAGE,
-        RegisterClassExW, RegisterWindowMessageW, WM_APP, WM_LBUTTONUP, WNDCLASSEXW,
-        WS_EX_NOACTIVATE,
+        CreateWindowExW, DefWindowProcW, DestroyWindow, HWND_MESSAGE, RegisterClassExW,
+        RegisterWindowMessageW, WM_APP, WM_LBUTTONUP, WNDCLASSEXW, WS_EX_NOACTIVATE,
     };
     use windows::core::{PCWSTR, w};
 
@@ -281,13 +280,15 @@ mod platform {
     ) -> LRESULT {
         use windows::Win32::UI::Shell::NIN_SELECT;
         use windows::Win32::UI::WindowsAndMessaging::{
-            GetWindowLongPtrW, GWLP_USERDATA, SetWindowLongPtrW, WM_CREATE, WM_NCDESTROY,
+            GWLP_USERDATA, GetWindowLongPtrW, SetWindowLongPtrW, WM_CREATE, WM_NCDESTROY,
         };
 
         if msg == WM_CREATE {
             // SAFETY: lparam is a pointer to the CREATESTRUCT passed by the OS
             // in WM_CREATE, valid for the duration of the message.
-            let cs = unsafe { &*(lparam.0 as *const windows::Win32::UI::WindowsAndMessaging::CREATESTRUCTW) };
+            let cs = unsafe {
+                &*(lparam.0 as *const windows::Win32::UI::WindowsAndMessaging::CREATESTRUCTW)
+            };
             unsafe { SetWindowLongPtrW(hwnd, GWLP_USERDATA, cs.lpCreateParams as isize) };
             return LRESULT(0);
         }
@@ -387,10 +388,7 @@ impl TrayIcon {
     /// Returns the next pending left-click event, if any.
     #[allow(dead_code)]
     pub fn poll_click(&self) -> bool {
-        self.inner
-            .as_ref()
-            .and_then(|i| i.poll_click())
-            .is_some()
+        self.inner.as_ref().and_then(|i| i.poll_click()).is_some()
     }
 
     /// Returns `(x, y, width, height)` of the icon in screen coordinates

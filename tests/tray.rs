@@ -7,6 +7,9 @@ mod popover_view;
 #[path = "../src/settings_window.rs"]
 mod settings_window;
 
+#[path = "../src/hosts.rs"]
+mod hosts;
+
 use gpui::{AppContext, TestAppContext};
 use popover_view::PopoverView;
 use tray_icon::TrayIcon;
@@ -17,7 +20,7 @@ use tray_icon::TrayIcon;
 fn tray_icon_new_does_not_panic() {
     // On macOS/Windows this may return None when not on the main thread,
     // which is correct. The important thing is no panic.
-    let icon = TrayIcon::new("My Tray App");
+    let icon = TrayIcon::new("Hoast — hosts file manager");
     let _ = icon.poll_click();
     let _ = icon.screen_rect();
 }
@@ -35,13 +38,11 @@ fn platform_inner_is_correct_type_on_linux() {
 
 #[gpui::test]
 fn popover_view_contains_project_name(cx: &mut TestAppContext) {
-    let entity = cx.update(|cx| {
-        cx.new(|_cx| PopoverView::new("Hoast", "My Tray App"))
-    });
+    let entity = cx.update(|cx| cx.new(|_cx| PopoverView::new("Hoast", "Hosts file manager")));
 
     entity.read_with(cx, |view, _| {
         assert_eq!(view.project_name.as_ref(), "Hoast");
-        assert_eq!(view.icon_tooltip.as_ref(), "My Tray App");
+        assert_eq!(view.icon_tooltip.as_ref(), "Hosts file manager");
     });
 }
 
@@ -49,9 +50,7 @@ fn popover_view_contains_project_name(cx: &mut TestAppContext) {
 fn popover_view_renders_without_panic(cx: &mut TestAppContext) {
     cx.update(gpui_component::init);
 
-    let entity = cx.update(|cx| {
-        cx.new(|_cx| PopoverView::new("Hoast", "My Tray App"))
-    });
+    let entity = cx.update(|cx| cx.new(|_cx| PopoverView::new("Hoast", "Hosts file manager")));
 
     // Opening a window exercises the full render path.
     cx.update(|cx| {

@@ -1,3 +1,4 @@
+mod hosts;
 mod popover_view;
 mod settings_window;
 mod tray_icon;
@@ -11,12 +12,12 @@ fn main() {
         gpui_component::init(cx);
         // Create the tray icon. On Linux this is a no-op and a fallback window
         // is opened instead (see below).
-        let tray = TrayIcon::new("My Tray App");
+        let tray = TrayIcon::new("Hoast — hosts file manager");
 
         #[cfg(not(any(target_os = "macos", target_os = "windows")))]
         {
             // Linux: no tray support — open a normal window immediately.
-            open_popover_window(cx, "Hoast", "My Tray App", None);
+            open_popover_window(cx, "Hoast", "Hosts file manager", None);
         }
 
         // Store the tray icon so it is kept alive for the process lifetime.
@@ -32,7 +33,7 @@ fn main() {
         #[cfg(any(target_os = "macos", target_os = "windows"))]
         {
             let icon_rect = cx.try_global::<TrayIcon>().and_then(|t| t.screen_rect());
-            open_popover_window(cx, "Hoast", "My Tray App", icon_rect);
+            open_popover_window(cx, "Hoast", "Hosts file manager", icon_rect);
         }
     });
 }
@@ -77,9 +78,7 @@ mod tests {
     fn tray_app_entity_creates_without_panic(cx: &mut TestAppContext) {
         use super::popover_view::PopoverView;
 
-        let entity = cx.update(|cx| {
-            cx.new(|_cx| PopoverView::new("Hoast", "My Tray App"))
-        });
+        let entity = cx.update(|cx| cx.new(|_cx| PopoverView::new("Hoast", "Hosts file manager")));
 
         entity.read_with(cx, |view, _| {
             assert_eq!(view.project_name.as_ref(), "Hoast");
