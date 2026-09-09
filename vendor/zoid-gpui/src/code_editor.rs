@@ -43,7 +43,7 @@ use gpui::{
 };
 
 use crate::ui_tokens::{FocusRingMetrics, RadiusScale};
-use gpui_component::{Theme, ThemeColor};
+use gpui_kit::component::{Theme, ThemeColor};
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Token kinds

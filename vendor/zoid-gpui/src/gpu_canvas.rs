@@ -58,7 +58,7 @@ use gpui::{
 };
 
 use crate::ui_tokens::RadiusScale;
-use gpui_component::ThemeColor;
+use gpui_kit::component::ThemeColor;
 
 /// Stable feature identifier for the `gpu-canvas` crate feature.
 pub const GPU_CANVAS_FEATURE_ID: &str = "gpu-canvas";

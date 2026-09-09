@@ -6,9 +6,9 @@ use gpui::{
     App, Bounds, Context, Focusable, Render, SharedString, Window, WindowBounds, WindowKind,
     WindowOptions, div, prelude::*, px, size,
 };
-use gpui_component::ActiveTheme;
-use gpui_component::Root;
-use gpui_component::button::{Button, ButtonVariants};
+use gpui_kit::component::ActiveTheme;
+use gpui_kit::component::Root;
+use gpui_kit::component::button::{Button, ButtonVariants};
 
 /// Opens a settings window.
 pub fn open_settings_window(cx: &mut App, project_name: impl Into<SharedString>) {

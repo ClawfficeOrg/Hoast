@@ -1,7 +1,7 @@
 //! Layout token scales for handrolled `zoid_gpui` widgets.
 //!
 //! These are the non-color design tokens (spacing, radius, typography, focus
-//! ring) that survived the v8 move to `gpui_component::Theme`.  Colors now come
+//! ring) that survived the v8 move to `gpui_kit::component::Theme`.  Colors now come
 //! from the active `Theme`; these scales remain because gpui-component does not
 //! expose equivalents the KEEP-custom widgets can read.
 

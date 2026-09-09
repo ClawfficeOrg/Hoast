@@ -55,7 +55,7 @@ use gpui::{
 };
 
 use crate::ui_tokens::RadiusScale;
-use gpui_component::{Theme, ThemeColor};
+use gpui_kit::component::{Theme, ThemeColor};
 
 // ── ImageObjectFit ─────────────────────────────────────────────────────────────
 
@@ -369,7 +369,7 @@ impl RenderOnce for Image {
 mod tests {
     use super::*;
     use crate::ui_tokens::color_to_hex;
-    use gpui_component::{Theme, ThemeColor};
+    use gpui_kit::component::{Theme, ThemeColor};
 
     // ── Image defaults ─────────────────────────────────────────────────────────
 

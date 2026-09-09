@@ -8,8 +8,8 @@ use gpui::{
     App, Bounds, Context, Hsla, IntoElement, Render, SharedString, Window, WindowBounds,
     WindowKind, WindowOptions, div, prelude::*, px, size,
 };
-use gpui_component::ActiveTheme;
-use gpui_component::Root;
+use gpui_kit::component::ActiveTheme;
+use gpui_kit::component::Root;
 
 use crate::hosts::{ParsedHostsFile, create_backup, load, save, toggle_entry};
 use crate::settings_window::open_settings_window;

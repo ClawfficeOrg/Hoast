@@ -48,7 +48,7 @@ fn popover_view_contains_project_name(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn popover_view_renders_without_panic(cx: &mut TestAppContext) {
-    cx.update(gpui_component::init);
+    cx.update(gpui_kit::init);
 
     let entity = cx.update(|cx| cx.new(|_cx| PopoverView::new("Hoast", "Hosts file manager")));
 

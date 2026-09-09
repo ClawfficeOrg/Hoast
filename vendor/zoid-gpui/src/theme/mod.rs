@@ -1,5 +1,5 @@
 //! GPUI-facing theme module: conversion from [`ThemeTokens`] to
-//! [`gpui_component::ThemeColor`] for runtime palette selection.
+//! [`gpui_kit::component::ThemeColor`] for runtime palette selection.
 //!
 //! [`ThemeTokens`]: zoid_core::schema::ThemeTokens
 

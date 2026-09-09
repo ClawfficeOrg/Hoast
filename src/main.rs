@@ -8,8 +8,8 @@ use popover_view::open_popover_window;
 use tray_icon::TrayIcon;
 
 fn main() {
-    gpui_platform::application().run(|cx: &mut App| {
-        gpui_component::init(cx);
+    gpui_kit::application().run(|cx: &mut App| {
+        gpui_kit::init(cx);
         // Create the tray icon. On Linux this is a no-op and a fallback window
         // is opened instead (see below).
         let tray = TrayIcon::new("Hoast — hosts file manager");

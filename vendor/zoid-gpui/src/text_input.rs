@@ -19,7 +19,7 @@ use gpui::{
 
 use crate::forms::TextFieldState;
 use crate::ui_tokens::{RadiusScale, SpacingScale, TypographyScale};
-use gpui_component::ThemeColor;
+use gpui_kit::component::ThemeColor;
 
 /// Stable feature id for the interactive text input component.
 pub const UI_KIT_TEXT_INPUT_FEATURE_ID: &str = "ui-kit-text-input";

@@ -6,7 +6,7 @@ use gpui::{
 };
 
 use crate::ui_tokens::{RadiusScale, SpacingScale, TypographyScale};
-use gpui_component::{Theme, ThemeColor};
+use gpui_kit::component::{Theme, ThemeColor};
 
 type ClickHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App) + 'static>;
 
@@ -234,7 +234,7 @@ impl RenderOnce for ListItem {
 mod tests {
     use super::*;
     use crate::ui_tokens::color_to_hex;
-    use gpui_component::{Theme, ThemeColor};
+    use gpui_kit::component::{Theme, ThemeColor};
 
     #[test]
     fn list_item_stores_primary_text() {

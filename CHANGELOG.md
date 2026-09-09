@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Migrated to the Zoid crates.io dependency convention: `gpui-kit 0.6.1`
+  (`component`+`assets` features) plus the
+  `gpui = { package = "gpui-pre", version = "0.3" }` alias (with
+  `test-support` on the gpui dev-dep), matching the parent repo's
+  gpui-kit 0.6.1 bump. Added `Win32_Graphics_Gdi` to the Windows
+  features (tray icon class registration needs it) and an empty
+  `[workspace]` table so the example stays standalone instead of being
+  pulled into the Zoid parent workspace.
+
 ### Added
 - Rust/GPUI port of the Electron Hoast hosts-file manager, scaffolded from
   Zoid's `tray` template (`zoid create Hoast --template=tray --git`).

@@ -1,8 +1,8 @@
-//! Conversion helpers: [`ThemeTokens`] → [`gpui_component::ThemeColor`].
+//! Conversion helpers: [`ThemeTokens`] → [`gpui_kit::component::ThemeColor`].
 //!
 //! [`ThemeTokens`] stores colors as CSS hex strings (e.g. `"#3c82f6"`).
 //! This module parses those strings into [`Hsla`] values and constructs
-//! a fully populated [`gpui_component::ThemeColor`] for either light or dark
+//! a fully populated [`gpui_kit::component::ThemeColor`] for either light or dark
 //! mode.
 //!
 //! # Example
@@ -16,11 +16,11 @@
 //! ```
 
 use gpui::{Hsla, Rgba, rgb};
-use gpui_component::ThemeColor;
+use gpui_kit::component::ThemeColor;
 
 use zoid_core::schema::ThemeTokens;
 
-/// Converts a [`ThemeTokens`] value to a [`gpui_component::ThemeColor`].
+/// Converts a [`ThemeTokens`] value to a [`gpui_kit::component::ThemeColor`].
 ///
 /// When `dark` is `true` the dark color palette is used; otherwise the light
 /// palette is used.

@@ -45,7 +45,7 @@
 //!
 //! ## Theming
 //!
-//! Colors resolve from the active `gpui_component::Theme` via
+//! Colors resolve from the active `gpui_kit::component::Theme` via
 //! [`KeybindFieldColors::resolve`]; the focus ring uses `theme.ring`.
 
 use std::rc::Rc;
@@ -56,7 +56,7 @@ use gpui::{
 };
 
 use crate::ui_tokens::{RadiusScale, SpacingScale, TypographyScale};
-use gpui_component::{ActiveTheme, Theme};
+use gpui_kit::component::{ActiveTheme, Theme};
 
 // ── handler type ──────────────────────────────────────────────────────────────
 

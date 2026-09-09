@@ -34,7 +34,7 @@
 use gpui::{App, ElementId, IntoElement, RenderOnce, SharedString, Window, div, prelude::*, px};
 
 use crate::ui_tokens::TypographyScale;
-use gpui_component::{Theme, ThemeColor};
+use gpui_kit::component::{Theme, ThemeColor};
 
 // ── TimelineItem ──────────────────────────────────────────────────────────────
 

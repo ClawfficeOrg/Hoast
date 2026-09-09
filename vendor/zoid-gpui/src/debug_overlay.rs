@@ -26,7 +26,7 @@ use std::sync::Arc;
 
 use gpui::{Context, IntoElement, Render, SharedString, Window, div, prelude::*, px};
 
-use gpui_component::{Theme, ThemeColor};
+use gpui_kit::component::{Theme, ThemeColor};
 
 /// Token-resolved display colors for a [`DebugOverlay`].
 ///

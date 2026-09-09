@@ -5,7 +5,7 @@ use gpui::{
 };
 
 use crate::ui_tokens::TypographyScale;
-use gpui_component::{Theme, ThemeColor};
+use gpui_kit::component::{Theme, ThemeColor};
 
 /// Size variants for [`Label`].
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -178,7 +178,7 @@ impl RenderOnce for Label {
 mod tests {
     use super::*;
     use crate::ui_tokens::color_to_hex;
-    use gpui_component::{Theme, ThemeColor};
+    use gpui_kit::component::{Theme, ThemeColor};
 
     #[test]
     fn label_stores_text() {

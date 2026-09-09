@@ -45,7 +45,7 @@ use gpui::{
 };
 
 use crate::ui_tokens::{RadiusScale, TypographyScale};
-use gpui_component::{Theme, ThemeColor};
+use gpui_kit::component::{Theme, ThemeColor};
 
 // ── handler type ──────────────────────────────────────────────────────────────
 

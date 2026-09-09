@@ -66,7 +66,7 @@ use gpui::{
 
 use crate::select::Select;
 use crate::ui_tokens::{RadiusScale, SpacingScale, TypographyScale};
-use gpui_component::{Theme, ThemeColor};
+use gpui_kit::component::{Theme, ThemeColor};
 
 // ── constants ─────────────────────────────────────────────────────────────────
 

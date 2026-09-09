@@ -9,7 +9,7 @@ use gpui::{
 use unicode_segmentation::UnicodeSegmentation;
 
 use crate::ui_tokens::{RadiusScale, SpacingScale, TypographyScale};
-use gpui_component::ThemeColor;
+use gpui_kit::component::ThemeColor;
 
 /// Stable id for the UI kit forms feature.
 pub const UI_KIT_FORMS_FEATURE_ID: &str = "ui-kit-forms";

@@ -3,7 +3,7 @@
 use gpui::{App, IntoElement, RenderOnce, SharedString, Window, div, prelude::*, px};
 
 use crate::ui_tokens::{SpacingScale, TypographyScale};
-use gpui_component::ThemeColor;
+use gpui_kit::component::ThemeColor;
 
 // ---------------------------------------------------------------------------
 // Divider

@@ -102,7 +102,7 @@ mod tests {
     #[test]
     fn color_to_hex_roundtrip() {
         // Regression: round-trip must round each channel, not truncate.
-        let h = gpui_component::ThemeColor::dark();
+        let h = gpui_kit::component::ThemeColor::dark();
         let c = h.accent;
         let hex = color_to_hex(c);
         // ThemeColor::dark() stores accent as Hsla; verify the round trip.
