@@ -3,10 +3,10 @@
 //! Each platform provides a `TrayIcon` with the same interface:
 //! - `TrayIcon::new(tooltip)` — create and register the tray icon.
 //! - `TrayIcon::poll_click()` — check for a pending click event.
-//! - `TrayIcon::screen_rect()` — screen rectangle of the icon for window anchoring.
+//! - `TrayIcon::anchor()` — where the icon is, for window anchoring.
 //!
 //! On Linux (no libappindicator dependency) these are all no-ops and
-//! `screen_rect` returns `None`.
+//! `anchor` returns `None`.
 
 // ── macOS implementation ───────────────────────────────────────────────────────
 
@@ -14,7 +14,9 @@
 mod platform {
     use std::sync::mpsc::{self, Receiver, Sender};
 
+    use objc2::msg_send;
     use objc2::rc::Retained;
+    use objc2::runtime::AnyObject;
     use objc2_app_kit::{
         NSApplication, NSApplicationActivationPolicy, NSStatusBar, NSStatusItem,
         NSVariableStatusItemLength,
@@ -41,20 +43,15 @@ mod platform {
         pub fn new(tooltip: &str) -> Option<Self> {
             let mtm = MainThreadMarker::new()?;
 
-            let app = unsafe { NSApplication::sharedApplication(mtm) };
-            unsafe {
-                app.setActivationPolicy(
-                    NSApplicationActivationPolicy::NSApplicationActivationPolicyAccessory,
-                );
-            }
+            let app = NSApplication::sharedApplication(mtm);
+            app.setActivationPolicy(NSApplicationActivationPolicy::Accessory);
 
-            let status_bar = unsafe { NSStatusBar::systemStatusBar(mtm) };
-            let status_item =
-                unsafe { status_bar.statusItemWithLength(NSVariableStatusItemLength) };
+            let status_bar = NSStatusBar::systemStatusBar();
+            let status_item = status_bar.statusItemWithLength(NSVariableStatusItemLength);
 
-            if let Some(button) = unsafe { status_item.button(mtm) } {
+            if let Some(button) = status_item.button(mtm) {
                 let tip = NSString::from_str(tooltip);
-                unsafe { button.setToolTip(Some(&tip)) };
+                button.setToolTip(Some(&tip));
             }
 
             let (sender, receiver) = mpsc::channel::<ClickEvent>();
@@ -71,24 +68,57 @@ mod platform {
             self.receiver.try_recv().ok()
         }
 
-        /// Returns the screen rectangle (in GPUI top-left coordinates) for the
-        /// status item button, used to anchor the popover window.
+        /// Returns the status item button's rectangle relative to the top-left
+        /// of the screen it is on (see [`Self::display_id`]), used to anchor
+        /// the popover window.
+        ///
+        /// Display-relative, not global: that is the space GPUI's macOS
+        /// window bounds are in.
         pub fn screen_rect(&self) -> Option<(f32, f32, f32, f32)> {
             let mtm = MainThreadMarker::new()?;
-            let button = unsafe { self._status_item.button(mtm) }?;
-            let frame = unsafe { button.frame() };
+            let button = self._status_item.button(mtm)?;
+            let frame = button.frame();
 
-            let window = unsafe { button.window() }?;
-            let screen = unsafe { window.screen() }?;
-            let screen_frame = unsafe { screen.frame() };
-            let screen_height = screen_frame.size.height as f32;
+            let window = button.window()?;
+            let screen = window.screen()?;
+            let screen_frame = screen.frame();
 
-            let x = frame.origin.x as f32;
-            let y = screen_height - frame.origin.y as f32 - frame.size.height as f32;
+            // button.frame() is in the status-item window's coordinates, and
+            // the window's frame is in global AppKit coordinates (bottom-left
+            // origin, y up). Take both relative to the screen, then flip y
+            // against the screen's own top edge.
+            let window_frame = window.frame();
+            let x = (window_frame.origin.x + frame.origin.x - screen_frame.origin.x) as f32;
+            let button_top = window_frame.origin.y + frame.origin.y + frame.size.height;
+            let screen_top = screen_frame.origin.y + screen_frame.size.height;
+            let y = (screen_top - button_top) as f32;
             let w = frame.size.width as f32;
             let h = frame.size.height as f32;
 
             Some((x, y, w, h))
+        }
+
+        /// Returns the id of the display the status item is on (its
+        /// `CGDirectDisplayID`, which is what GPUI's `DisplayId` wraps).
+        ///
+        /// Each display has its own menu bar, so this is the display whose
+        /// icon was clicked.
+        pub fn display_id(&self) -> Option<u64> {
+            let mtm = MainThreadMarker::new()?;
+            let button = self._status_item.button(mtm)?;
+            let window = button.window()?;
+            let screen = window.screen()?;
+
+            let key = NSString::from_str("NSScreenNumber");
+            // SAFETY: `deviceDescription` is an `NSDictionary`; the value at
+            // `NSScreenNumber` is an `NSNumber` whose `unsignedIntValue` is the
+            // display's `CGDirectDisplayID`.
+            let description: Retained<AnyObject> =
+                unsafe { msg_send![&*screen, deviceDescription] };
+            let number: Option<Retained<AnyObject>> =
+                unsafe { msg_send![&*description, objectForKey: &*key] };
+            let id: u32 = unsafe { msg_send![&*number?, unsignedIntValue] };
+            Some(u64::from(id))
         }
     }
 
@@ -192,6 +222,12 @@ mod platform {
                 (rect.right - rect.left) as f32,
                 (rect.bottom - rect.top) as f32,
             ))
+        }
+
+        /// Returns `None` — the rectangle is global on Windows, so the
+        /// display is found from it by geometry.
+        pub fn display_id(&self) -> Option<u64> {
+            None
         }
     }
 
@@ -361,12 +397,55 @@ mod platform {
         pub fn screen_rect(&self) -> Option<(f32, f32, f32, f32)> {
             None
         }
+
+        /// Returns `None` — no tray icon exists.
+        pub fn display_id(&self) -> Option<u64> {
+            None
+        }
     }
 }
 
 // ── Public API ─────────────────────────────────────────────────────────────────
 
 use platform::TrayIconInner;
+
+/// Where the tray icon is on screen, for anchoring a window to it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct IconAnchor {
+    /// `(x, y, width, height)` of the icon, top-left origin. Relative to
+    /// `display` when that is set (macOS), otherwise in global screen
+    /// coordinates (Windows). Either way it is the space GPUI reports that
+    /// platform's display bounds in.
+    pub rect: (f32, f32, f32, f32),
+    /// Raw id of the display the icon is on, when the platform has to name
+    /// it. macOS reports every display's bounds at origin `(0, 0)`, so the
+    /// display cannot be found from the rectangle there.
+    pub display: Option<u64>,
+}
+
+impl IconAnchor {
+    /// The display the icon is on: the one it names, else the one whose
+    /// bounds contain the icon's centre. `None` when neither matches a live
+    /// display.
+    ///
+    /// Pass this to `WindowOptions::display_id` (and `Bounds::centered`) so
+    /// a window opened from the tray appears on the display the user
+    /// clicked. Without it GPUI opens on the primary display.
+    pub fn display_id(&self, cx: &gpui::App) -> Option<gpui::DisplayId> {
+        let displays = cx.displays();
+        if let Some(id) = self.display.map(gpui::DisplayId::new)
+            && displays.iter().any(|display| display.id() == id)
+        {
+            return Some(id);
+        }
+        let (x, y, w, h) = self.rect;
+        let center = gpui::point(gpui::px(x + w / 2.0), gpui::px(y + h / 2.0));
+        displays
+            .iter()
+            .find(|display| display.bounds().contains(&center))
+            .map(|display| display.id())
+    }
+}
 
 /// Cross-platform system tray icon.
 ///
@@ -391,11 +470,13 @@ impl TrayIcon {
         self.inner.as_ref().and_then(|i| i.poll_click()).is_some()
     }
 
-    /// Returns `(x, y, width, height)` of the icon in screen coordinates
-    /// (top-left origin, matching GPUI `Bounds<Pixels>`), or `None` if
-    /// unavailable.
-    pub fn screen_rect(&self) -> Option<(f32, f32, f32, f32)> {
-        self.inner.as_ref().and_then(|i| i.screen_rect())
+    /// Returns where the icon is on screen, or `None` if unavailable.
+    pub fn anchor(&self) -> Option<IconAnchor> {
+        let inner = self.inner.as_ref()?;
+        Some(IconAnchor {
+            rect: inner.screen_rect()?,
+            display: inner.display_id(),
+        })
     }
 }
 
@@ -410,9 +491,9 @@ mod tests {
         // On macOS/Windows this may return None if not on the main thread;
         // that is expected and correct — the important thing is no panic.
         let icon = TrayIcon::new("Test Tooltip");
-        // poll_click and screen_rect are always safe to call regardless.
+        // poll_click and anchor are always safe to call regardless.
         let _ = icon.poll_click();
-        let _ = icon.screen_rect();
+        let _ = icon.anchor();
     }
 
     #[cfg(not(any(target_os = "macos", target_os = "windows")))]
@@ -420,5 +501,6 @@ mod tests {
     fn platform_inner_is_none_on_linux() {
         let icon = TrayIcon::new("tooltip");
         assert!(icon.inner.is_none(), "Linux inner must be None");
+        assert!(icon.anchor().is_none(), "Linux has no anchor");
     }
 }

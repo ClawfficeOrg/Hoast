@@ -10,6 +10,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- **Tray anchoring ported from Zoid's `tray` template (9c2fba2).** Replaced
+  `TrayIcon::screen_rect` with `TrayIcon::anchor()` returning `IconAnchor`
+  (icon rect plus the display id the icon is on, where the platform names it).
+  `open_popover_window` now resolves the anchor's display and passes it as
+  `WindowOptions::display_id`, so the popover opens on the display the icon
+  was clicked on instead of the primary one. The macOS `screen_rect` is now
+  display-relative (window frame + button frame − screen frame, y flipped
+  against that screen's top) instead of assuming the primary display's
+  height. Placement is clamped inside the resolved display, and the no-anchor
+  fallback is the display's bottom-right corner rather than centre-screen.
+- **Windows in the tray app now activate the app.** A tray app is an accessory
+  app, so a window it opens while inactive appeared behind the frontmost
+  window; both the popover and settings call `cx.activate(true)`.
+- **Theme follows the system setting.** The settings window gained a
+  `ThemeChoice` global (System/Light/Dark) with `apply_theme`, and
+  `follow_system_theme` re-reads the system appearance for each window as it
+  opens and on every change the window reports — a tray app can sit with no
+  window for hours. `main` applies `ThemeChoice::System` after `gpui_kit::init`
+  (which otherwise installs light regardless). The `Root` wrapper no longer
+  gets a fixed `.bg(cx.theme().background)`, which froze the background and
+  stopped the window repainting on a theme change.
+- **Settings window opens on the caller's display.** `open_settings_window`
+  takes the display the request came from (the tray icon's, or the popover
+  window's).
 - Migrated to the Zoid crates.io dependency convention: `gpui-kit 0.6.1`
   (`component`+`assets` features) plus the
   `gpui = { package = "gpui-pre", version = "0.3" }` alias (with
@@ -18,6 +42,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   features (tray icon class registration needs it) and an empty
   `[workspace]` table so the example stays standalone instead of being
   pulled into the Zoid parent workspace.
+
+### Fixed
+- Both examples failed to build against `objc2`/`objc2-app-kit` 0.6/0.3 at
+  HEAD: `NSApplicationActivationPolicyAccessory` → `::Accessory`,
+  `NSStatusBar::systemStatusBar()` takes no `MainThreadMarker`, and most
+  AppKit calls no longer need `unsafe`. Fixed while porting the anchoring
+  change.
 
 ### Added
 - Rust/GPUI port of the Electron Hoast hosts-file manager, scaffolded from

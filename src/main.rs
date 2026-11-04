@@ -5,11 +5,17 @@ mod tray_icon;
 
 use gpui::App;
 use popover_view::open_popover_window;
+use settings_window::{ThemeChoice, apply_theme};
 use tray_icon::TrayIcon;
 
 fn main() {
     gpui_kit::application().run(|cx: &mut App| {
         gpui_kit::init(cx);
+        // `gpui_kit::init` installs the light theme whatever the system
+        // setting is. Follow the system so a tray app matches the menu bar it
+        // lives in.
+        apply_theme(ThemeChoice::System, cx);
+
         // Create the tray icon. On Linux this is a no-op and a fallback window
         // is opened instead (see below).
         let tray = TrayIcon::new("Hoast — hosts file manager");
@@ -19,6 +25,10 @@ fn main() {
             // Linux: no tray support — open a normal window immediately.
             open_popover_window(cx, "Hoast", "Hosts file manager", None);
         }
+
+        // Read the anchor before the icon moves into the global.
+        #[cfg(any(target_os = "macos", target_os = "windows"))]
+        let icon_anchor = tray.anchor();
 
         // Store the tray icon so it is kept alive for the process lifetime.
         cx.set_global(tray);
@@ -32,8 +42,7 @@ fn main() {
         // Open the popover on first run so the user sees something immediately.
         #[cfg(any(target_os = "macos", target_os = "windows"))]
         {
-            let icon_rect = cx.try_global::<TrayIcon>().and_then(|t| t.screen_rect());
-            open_popover_window(cx, "Hoast", "Hosts file manager", icon_rect);
+            open_popover_window(cx, "Hoast", "Hosts file manager", icon_anchor);
         }
     });
 }
