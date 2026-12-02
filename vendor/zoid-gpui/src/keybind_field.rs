@@ -51,8 +51,8 @@
 use std::rc::Rc;
 
 use gpui::{
-    App, Context, FocusHandle, Focusable, IntoElement, KeyDownEvent, Keystroke, Render,
-    SharedString, Subscription, Window, div, prelude::*, px,
+    App, Context, FocusHandle, Focusable, IntoElement, KeyDownEvent, Keystroke, OperatingSystem,
+    Render, SharedString, Subscription, Window, div, prelude::*, px,
 };
 
 use crate::ui_tokens::{RadiusScale, SpacingScale, TypographyScale};
@@ -334,15 +334,15 @@ impl Render for KeybindField {
             .on_key_down(cx.listener(|this, event: &KeyDownEvent, window, cx| {
                 this.handle_key_down(event, window, cx);
             }))
-            .child(self.render_content(&colors))
+            .child(self.render_content(&colors, cx.platform_info().os))
     }
 }
 
 impl KeybindField {
     /// Renders the pill (if a binding is captured) or the placeholder label.
-    fn render_content(&self, colors: &KeybindFieldColors) -> gpui::AnyElement {
+    fn render_content(&self, colors: &KeybindFieldColors, os: OperatingSystem) -> gpui::AnyElement {
         if let Some(ks) = &self.captured {
-            let label = format_keystroke_pill(ks);
+            let label = format_keystroke_pill(ks, os);
             div()
                 .flex()
                 .items_center()
@@ -385,24 +385,25 @@ pub fn is_modifier_key(key: &str) -> bool {
 /// Formats a [`Keystroke`] as a human-readable pill string.
 ///
 /// Returns an empty string for the default (empty) keystroke.
-/// Otherwise delegates to GPUI's `Display` implementation, which is
-/// platform-aware (uses Unicode symbols on macOS, text tokens elsewhere).
+/// Otherwise delegates to GPUI's [`Keystroke::display`] for `os` (Unicode
+/// symbols for [`OperatingSystem::Mac`], text tokens elsewhere). Pass
+/// `cx.platform_info().os` to follow the host's conventions.
 ///
 /// # Examples
 ///
 /// ```rust,ignore
 /// // macOS
 /// let ks = Keystroke::parse("cmd-k").unwrap();
-/// assert_eq!(format_keystroke_pill(&ks), "⌘K");
+/// assert_eq!(format_keystroke_pill(&ks, OperatingSystem::Mac), "⌘K");
 ///
 /// // Windows / Linux
 /// let ks = Keystroke::parse("ctrl-k").unwrap();
-/// assert_eq!(format_keystroke_pill(&ks), "ctrl-K");
+/// assert_eq!(format_keystroke_pill(&ks, OperatingSystem::Windows), "ctrl-K");
 /// ```
 #[must_use]
-pub fn format_keystroke_pill(ks: &Keystroke) -> String {
+pub fn format_keystroke_pill(ks: &Keystroke, os: OperatingSystem) -> String {
     if ks.key.is_empty() {
         return String::new();
     }
-    format!("{ks}")
+    ks.display(os).to_string()
 }

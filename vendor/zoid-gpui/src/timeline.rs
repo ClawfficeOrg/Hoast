@@ -1,7 +1,7 @@
 //! `Timeline` component for generated GPUI starters.
 //!
 //! Renders a vertical sequence of [`TimelineItem`] entries with a connecting
-//! line and node dots, themed from [`UiKitTokenDefaults`].
+//! line and node dots, themed from [`TimelineColors`].
 //!
 //! Each item displays:
 //!

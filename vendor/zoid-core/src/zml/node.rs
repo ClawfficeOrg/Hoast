@@ -15,6 +15,12 @@ pub struct ZmlNode {
     /// The component type identifier (e.g. `"Window"`, `"Button"`, `"Card"`).
     pub component_type: String,
 
+    /// Stable, author-facing id (see [`crate::zml::node_id`]). Unique within
+    /// its tree scope. Optional: documents written before ids existed omit it
+    /// and round-trip unchanged.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
+
     /// Props passed to the component at instantiation.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub props: Option<Vec<ZmlProp>>,
@@ -48,6 +54,7 @@ mod tests {
     fn leaf_node_roundtrips() {
         let node = ZmlNode {
             component_type: "Text".to_owned(),
+            id: None,
             props: Some(vec![
                 ZmlProp::new("content", ZmlValue::String("Hello".to_owned())).expect("valid"),
             ]),
@@ -62,6 +69,7 @@ mod tests {
     fn three_level_tree_roundtrips() {
         let leaf = ZmlNode {
             component_type: "Icon".to_owned(),
+            id: None,
             props: Some(vec![
                 ZmlProp::new("name", ZmlValue::String("star".to_owned())).expect("valid"),
             ]),
@@ -71,6 +79,7 @@ mod tests {
         };
         let middle = ZmlNode {
             component_type: "Button".to_owned(),
+            id: None,
             props: Some(vec![
                 ZmlProp::new("disabled", ZmlValue::Bool(false)).expect("valid"),
             ]),
@@ -80,6 +89,7 @@ mod tests {
         };
         let root = ZmlNode {
             component_type: "Card".to_owned(),
+            id: None,
             props: None,
             children: Some(vec![middle]),
             event_handlers: None,
@@ -92,6 +102,7 @@ mod tests {
     fn node_with_two_children_roundtrips() {
         let child_a = ZmlNode {
             component_type: "Label".to_owned(),
+            id: None,
             props: Some(vec![
                 ZmlProp::new("text", ZmlValue::String("A".to_owned())).expect("valid"),
             ]),
@@ -101,6 +112,7 @@ mod tests {
         };
         let child_b = ZmlNode {
             component_type: "Label".to_owned(),
+            id: None,
             props: Some(vec![
                 ZmlProp::new("text", ZmlValue::String("B".to_owned())).expect("valid"),
             ]),
@@ -110,6 +122,7 @@ mod tests {
         };
         let parent = ZmlNode {
             component_type: "Row".to_owned(),
+            id: None,
             props: None,
             children: Some(vec![child_a, child_b]),
             event_handlers: None,

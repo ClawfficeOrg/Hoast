@@ -47,7 +47,7 @@ impl ListItemColors {
 
 /// A themed row component with an optional leading icon, primary text,
 /// optional secondary text, optional trailing element, and an `on_click`
-/// handler. Hover and selected states are driven by [`UiKitTokenDefaults`].
+/// handler. Hover and selected states are driven by [`ListItemColors`].
 ///
 /// # Example
 ///

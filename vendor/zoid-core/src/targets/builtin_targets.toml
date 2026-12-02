@@ -1,0 +1,277 @@
+# Built-in target profiles and device presets (todo-v10 task 10.1.7).
+#
+# Sizes are logical units: points on Apple platforms, dp on Android, CSS px on
+# the web, and scaled pixels on desktop. They are approximate, meant for
+# laying out a design in the editor, not for pixel-exact device emulation.
+# A project overrides or adds entries in its own `targets.toml`; an entry
+# with the same `id` replaces the built-in one.
+
+# ── targets ──────────────────────────────────────────────────────────────────
+
+[[targets]]
+id = "macos"
+platform = "macos"
+form = "desktop"
+input = ["pointer"]
+backend = "gpui"
+presets = ["mac-laptop", "mac-desktop"]
+
+[[targets]]
+id = "windows"
+platform = "windows"
+form = "desktop"
+input = ["pointer"]
+backend = "gpui"
+presets = ["windows-1080p"]
+
+[[targets]]
+id = "linux"
+platform = "linux"
+form = "desktop"
+input = ["pointer"]
+backend = "gpui"
+presets = ["linux-1080p"]
+
+[[targets]]
+id = "web"
+platform = "web"
+form = "desktop"
+input = ["pointer", "touch"]
+backend = "gpui"
+presets = ["browser-laptop", "browser-phone"]
+
+[[targets]]
+id = "iphone"
+platform = "ios"
+form = "phone"
+input = ["touch"]
+backend = "gpui"
+min_os = "17.0"
+presets = ["iphone-16", "iphone-se", "iphone-16-pro-max"]
+
+[[targets]]
+id = "iphone-native"
+platform = "ios"
+form = "phone"
+input = ["touch"]
+backend = "swiftui"
+min_os = "17.0"
+presets = ["iphone-16", "iphone-se", "iphone-16-pro-max"]
+
+[[targets]]
+id = "ipad"
+platform = "ipados"
+form = "tablet"
+input = ["touch", "pointer"]
+backend = "gpui"
+min_os = "17.0"
+presets = ["ipad-11", "ipad-13"]
+
+[[targets]]
+id = "android-phone"
+platform = "android"
+form = "phone"
+input = ["touch"]
+backend = "compose"
+min_os = "28"
+presets = ["pixel-phone", "compact-phone"]
+
+[[targets]]
+id = "android-tablet"
+platform = "android"
+form = "tablet"
+input = ["touch"]
+backend = "compose"
+min_os = "28"
+presets = ["pixel-tablet"]
+
+[[targets]]
+id = "apple-watch"
+platform = "watchos"
+form = "watch"
+input = ["touch", "crown"]
+backend = "swiftui"
+min_os = "10.0"
+presets = ["watch-46mm", "watch-40mm"]
+
+[[targets]]
+id = "wear-os"
+platform = "wearos"
+form = "watch"
+input = ["touch", "crown"]
+backend = "compose"
+min_os = "30"
+presets = ["wear-round"]
+
+[[targets]]
+id = "apple-tv"
+platform = "tvos"
+form = "tv"
+input = ["remote"]
+backend = "swiftui"
+min_os = "17.0"
+presets = ["tv-1080p"]
+
+[[targets]]
+id = "android-tv"
+platform = "androidtv"
+form = "tv"
+input = ["dpad"]
+backend = "compose"
+min_os = "28"
+presets = ["android-tv-1080p"]
+
+# ── device presets ───────────────────────────────────────────────────────────
+# safe_area = [top, right, bottom, left]. `overscan` is the fraction of each
+# edge a TV may crop; the editor draws it as a guide.
+
+[[presets]]
+id = "mac-laptop"
+name = "MacBook (14\")"
+width = 1512.0
+height = 982.0
+scale = 2.0
+
+[[presets]]
+id = "mac-desktop"
+name = "Mac desktop (27\")"
+width = 2560.0
+height = 1440.0
+scale = 2.0
+
+[[presets]]
+id = "windows-1080p"
+name = "Windows 1080p @125%"
+width = 1536.0
+height = 864.0
+scale = 1.25
+
+[[presets]]
+id = "linux-1080p"
+name = "Linux 1080p"
+width = 1920.0
+height = 1080.0
+scale = 1.0
+
+[[presets]]
+id = "browser-laptop"
+name = "Browser (laptop)"
+width = 1280.0
+height = 800.0
+scale = 1.0
+
+[[presets]]
+id = "browser-phone"
+name = "Browser (phone)"
+width = 390.0
+height = 844.0
+scale = 3.0
+
+[[presets]]
+id = "iphone-16"
+name = "iPhone 16"
+width = 393.0
+height = 852.0
+scale = 3.0
+safe_area = [59.0, 0.0, 34.0, 0.0]
+corner_radius = 55.0
+
+[[presets]]
+id = "iphone-se"
+name = "iPhone SE"
+width = 375.0
+height = 667.0
+scale = 2.0
+safe_area = [20.0, 0.0, 0.0, 0.0]
+
+[[presets]]
+id = "iphone-16-pro-max"
+name = "iPhone 16 Pro Max"
+width = 440.0
+height = 956.0
+scale = 3.0
+safe_area = [62.0, 0.0, 34.0, 0.0]
+corner_radius = 62.0
+
+[[presets]]
+id = "ipad-11"
+name = "iPad (11\")"
+width = 820.0
+height = 1180.0
+scale = 2.0
+safe_area = [24.0, 0.0, 20.0, 0.0]
+corner_radius = 18.0
+
+[[presets]]
+id = "ipad-13"
+name = "iPad (13\")"
+width = 1032.0
+height = 1376.0
+scale = 2.0
+safe_area = [24.0, 0.0, 20.0, 0.0]
+corner_radius = 18.0
+
+[[presets]]
+id = "pixel-phone"
+name = "Pixel phone"
+width = 412.0
+height = 915.0
+scale = 2.625
+safe_area = [48.0, 0.0, 24.0, 0.0]
+corner_radius = 40.0
+
+[[presets]]
+id = "compact-phone"
+name = "Compact Android phone"
+width = 360.0
+height = 800.0
+scale = 3.0
+safe_area = [24.0, 0.0, 48.0, 0.0]
+
+[[presets]]
+id = "pixel-tablet"
+name = "Pixel Tablet"
+width = 1280.0
+height = 800.0
+scale = 2.0
+safe_area = [24.0, 0.0, 24.0, 0.0]
+
+[[presets]]
+id = "watch-46mm"
+name = "Apple Watch (46 mm)"
+width = 208.0
+height = 248.0
+scale = 2.0
+corner_radius = 44.0
+
+[[presets]]
+id = "watch-40mm"
+name = "Apple Watch (40 mm)"
+width = 162.0
+height = 197.0
+scale = 2.0
+corner_radius = 34.0
+
+[[presets]]
+id = "wear-round"
+name = "Wear OS (round)"
+width = 227.0
+height = 227.0
+scale = 2.0
+round = true
+
+[[presets]]
+id = "tv-1080p"
+name = "Apple TV (1080p)"
+width = 1920.0
+height = 1080.0
+scale = 1.0
+safe_area = [60.0, 80.0, 60.0, 80.0]
+
+[[presets]]
+id = "android-tv-1080p"
+name = "Android TV (1080p)"
+width = 960.0
+height = 540.0
+scale = 2.0
+overscan = 0.05

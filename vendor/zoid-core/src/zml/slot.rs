@@ -56,11 +56,24 @@ pub struct ZmlBinding {
     pub name: String,
 
     /// The Rust type name of the bound value (e.g. `"String"`, `"u32"`).
+    ///
+    /// When [`Self::is_list`] is set this is the *element* type `T`, not
+    /// `Vec<T>` — see [`Self::rust_type`].
     pub value_type: String,
 
     /// Optional default value emitted when no runtime value is provided.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub default: Option<ZmlValue>,
+
+    /// Whether the host supplies a `Vec<T>` rather than a single `T`.
+    ///
+    /// This is the shape marker a `Repeat` node's `item_binding` requires: a
+    /// repeat may only iterate a binding that carries a collection, and the
+    /// editor validates that before codegen ever sees the document.  Absent
+    /// from serialized output when `false`, so existing documents round-trip
+    /// unchanged.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub is_list: bool,
 }
 
 impl ZmlBinding {
@@ -88,7 +101,38 @@ impl ZmlBinding {
             name,
             value_type: value_type.into(),
             default,
+            is_list: false,
         })
+    }
+
+    /// Creates a collection binding whose host value is `Vec<element_type>`.
+    ///
+    /// This is the shape a `Repeat` node's `item_binding` names.
+    ///
+    /// # Errors
+    ///
+    /// Same as [`Self::new`].
+    pub fn new_list(
+        name: impl Into<String>,
+        element_type: impl Into<String>,
+        default: Option<ZmlValue>,
+    ) -> ZmlResult<Self> {
+        Ok(Self {
+            is_list: true,
+            ..Self::new(name, element_type, default)?
+        })
+    }
+
+    /// The Rust type this binding's `ZmlBindings` field carries.
+    ///
+    /// `Vec<T>` for a collection binding, `T` otherwise.
+    #[must_use]
+    pub fn rust_type(&self) -> String {
+        if self.is_list {
+            format!("Vec<{}>", self.value_type)
+        } else {
+            self.value_type.clone()
+        }
     }
 }
 
@@ -118,6 +162,7 @@ mod tests {
     fn slot_with_default_content_roundtrips() {
         let child = ZmlNode {
             component_type: "Text".to_owned(),
+            id: None,
             props: Some(vec![
                 ZmlProp::new("content", ZmlValue::String("Loading…".to_owned())).expect("valid"),
             ]),
@@ -179,6 +224,26 @@ mod tests {
     fn binding_empty_name_is_rejected() {
         let err = ZmlBinding::new("", "String", None).expect_err("empty name should fail");
         assert_eq!(err.kind(), ZmlErrorKind::EmptyName);
+    }
+
+    #[test]
+    fn list_binding_carries_the_element_type() {
+        // `value_type` is `T`, not `Vec<T>`; the collection lives in the marker
+        // so a `Repeat`'s `item_binding` can be validated against it.
+        let b = ZmlBinding::new_list("entries", "HostEntry", None).expect("valid");
+        assert_eq!(b.value_type, "HostEntry");
+        assert!(b.is_list);
+        assert_eq!(b.rust_type(), "Vec<HostEntry>");
+        assert_eq!(roundtrip_binding(&b), b);
+    }
+
+    #[test]
+    fn scalar_binding_omits_the_list_marker_from_output() {
+        // Existing documents must round-trip byte-identically.
+        let b = ZmlBinding::new("counter", "u32", None).expect("valid");
+        let toml = toml::to_string(&b).expect("serialize");
+        assert!(!toml.contains("is_list"), "{toml}");
+        assert_eq!(b.rust_type(), "u32");
     }
 
     #[test]

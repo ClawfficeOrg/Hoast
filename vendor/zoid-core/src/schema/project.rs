@@ -124,6 +124,10 @@ mod tests {
                 dir: "output/my-project".to_owned(),
                 overwrite: false,
             },
+            codegen: crate::schema::CodegenConfig {
+                layout_path: "crates/app/src/ui/zml_layout.rs".to_owned(),
+                window_path: None,
+            },
             menus: None,
             generated_with: Some("3.8.2".to_owned()),
         });

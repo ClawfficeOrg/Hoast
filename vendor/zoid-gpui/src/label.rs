@@ -33,7 +33,7 @@ pub enum LabelWeight {
 
 /// Theme-token color for [`Label`] text.
 ///
-/// Each variant maps to one named color slot in [`UiKitTokenDefaults`], so
+/// Each variant maps to one named color slot in the active theme, so
 /// labels automatically adapt to light and dark mode when the caller provides
 /// the correct token set.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -56,7 +56,7 @@ pub enum LabelColor {
 impl LabelColor {
     /// Resolves this token to a concrete GPUI color using `tokens`.
     ///
-    /// All variants map to named slots in [`UiKitTokenDefaults`]; there is no
+    /// All variants map to named slots in the active theme; there is no
     /// runtime fallback path, so the caller must supply a valid token set.
     #[must_use]
     pub fn resolve(self, theme: &Theme) -> gpui::Hsla {

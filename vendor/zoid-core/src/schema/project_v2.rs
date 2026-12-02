@@ -37,6 +37,15 @@ pub struct ProjectV2 {
     #[serde(default)]
     pub output: OutputConfig,
 
+    /// Where Zoid's exporters write the modules they regenerate.
+    ///
+    /// Recorded at generation time from the template manifest so that export
+    /// targets the module the template actually wired into `main.rs`.  Absent
+    /// in projects generated before this field existed; the defaults match the
+    /// single-crate layout those projects use.
+    #[serde(default)]
+    pub codegen: CodegenConfig,
+
     /// Menu structure defined as data (name, items, actions, shortcuts).
     ///
     /// Each entry maps to one top-level menu.  `InWindowMenuBar` and `MenuBar`
@@ -65,6 +74,7 @@ impl ProjectV2 {
         }
         self.features.validate()?;
         self.output.validate()?;
+        self.codegen.validate()?;
         if let Some(ref menus) = self.menus {
             for section in menus {
                 section.validate()?;
@@ -218,6 +228,86 @@ impl OutputConfig {
     }
 }
 
+// ── Codegen configuration ────────────────────────────────────────────────────
+
+/// Project-root-relative path of the generated element-layout module used when
+/// a project records no `codegen` block (every project generated before the
+/// block existed, and every single-crate template).
+pub const DEFAULT_LAYOUT_PATH: &str = "src/ui/zml_layout.rs";
+
+/// Where Zoid's exporters write the modules they regenerate.
+///
+/// Each path is relative to the project root and is validated with the same
+/// traversal rules as [`OutputConfig::dir`], because a path that reached this
+/// struct from a template manifest is untrusted input.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CodegenConfig {
+    /// Element-layout module regenerated from the UI source's node tree.
+    ///
+    /// Workspace templates place their app crate under `crates/`, so this is
+    /// not always `src/ui/zml_layout.rs`.
+    #[serde(default = "default_layout_path")]
+    pub layout_path: String,
+
+    /// Window-options module regenerated from the UI source's window-level
+    /// props.  `None` when the template keeps a hand-written `WindowOptions`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub window_path: Option<String>,
+}
+
+fn default_layout_path() -> String {
+    DEFAULT_LAYOUT_PATH.to_owned()
+}
+
+impl Default for CodegenConfig {
+    fn default() -> Self {
+        Self {
+            layout_path: default_layout_path(),
+            window_path: None,
+        }
+    }
+}
+
+impl CodegenConfig {
+    /// Validates both generated-module paths.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`SchemaValidationError`] if either path is empty, contains a
+    /// `..` component, or is absolute.
+    pub fn validate(&self) -> SchemaValidationResult<()> {
+        validate_generated_path("codegen.layout_path", &self.layout_path)?;
+        match &self.window_path {
+            Some(path) => validate_generated_path("codegen.window_path", path),
+            None => Ok(()),
+        }
+    }
+}
+
+/// Validates a project-root-relative path that an exporter will write to.
+///
+/// Mirrors [`validate_output_dir`]'s rules: no empty values, no `..`
+/// components, no absolute paths.  Splitting on both separators catches
+/// Windows-style traversal on Unix hosts, where `Path` would treat `..\..` as
+/// a single ordinary component.
+fn validate_generated_path(field: &str, path: &str) -> SchemaValidationResult<()> {
+    if path.trim().is_empty() {
+        return Err(SchemaValidationError::empty_field(field));
+    }
+
+    for component in path.split(['/', '\\']) {
+        if component == ".." {
+            return Err(SchemaValidationError::path_traversal(field));
+        }
+    }
+
+    if std::path::Path::new(path).is_absolute() || path.starts_with('/') {
+        return Err(SchemaValidationError::unsafe_path(field));
+    }
+
+    Ok(())
+}
+
 // ── Internal helpers ─────────────────────────────────────────────────────────
 
 /// Returns `true` if `id` matches `^[a-z][a-z0-9_-]*$`.
@@ -264,6 +354,7 @@ pub(crate) fn validate_output_dir(dir: &str) -> SchemaValidationResult<()> {
 #[allow(clippy::expect_used)]
 mod tests {
     use super::*;
+    use crate::schema::validation::SchemaValidationErrorKind;
 
     #[test]
     fn valid_id_accepts_lower_ascii() {
@@ -304,5 +395,112 @@ mod tests {
     fn validate_output_dir_accepts_relative_paths() {
         assert!(validate_output_dir(".").is_ok());
         assert!(validate_output_dir("output/my-project").is_ok());
+    }
+
+    // ── Codegen configuration ────────────────────────────────────────────────
+
+    #[test]
+    fn codegen_defaults_to_the_single_crate_layout() {
+        let codegen = CodegenConfig::default();
+        assert_eq!(codegen.layout_path, DEFAULT_LAYOUT_PATH);
+        assert_eq!(codegen.window_path, None);
+        assert!(codegen.validate().is_ok());
+    }
+
+    #[test]
+    fn codegen_accepts_a_workspace_layout_path() {
+        let codegen = CodegenConfig {
+            layout_path: "crates/app/src/ui/zml_layout.rs".to_owned(),
+            window_path: Some("crates/app/src/ui/window_options.rs".to_owned()),
+        };
+        assert!(codegen.validate().is_ok());
+    }
+
+    #[test]
+    fn codegen_rejects_traversal_in_either_path() {
+        let layout = CodegenConfig {
+            layout_path: "../outside/zml_layout.rs".to_owned(),
+            window_path: None,
+        };
+        assert_eq!(
+            layout.validate().expect_err("traversal").kind(),
+            SchemaValidationErrorKind::PathTraversal
+        );
+
+        let window = CodegenConfig {
+            layout_path: DEFAULT_LAYOUT_PATH.to_owned(),
+            window_path: Some("src/../../etc/window_options.rs".to_owned()),
+        };
+        assert_eq!(
+            window.validate().expect_err("traversal").kind(),
+            SchemaValidationErrorKind::PathTraversal
+        );
+    }
+
+    #[test]
+    fn codegen_rejects_windows_style_traversal() {
+        // `Path::components` on Unix sees `..\..` as one ordinary component, so
+        // the separator-aware split is what catches this.
+        let codegen = CodegenConfig {
+            layout_path: r"..\..\windows\system32\zml_layout.rs".to_owned(),
+            window_path: None,
+        };
+        assert_eq!(
+            codegen.validate().expect_err("traversal").kind(),
+            SchemaValidationErrorKind::PathTraversal
+        );
+    }
+
+    #[test]
+    fn codegen_rejects_absolute_and_empty_paths() {
+        let absolute = CodegenConfig {
+            layout_path: "/etc/zml_layout.rs".to_owned(),
+            window_path: None,
+        };
+        assert_eq!(
+            absolute.validate().expect_err("absolute").kind(),
+            SchemaValidationErrorKind::UnsafePath
+        );
+
+        let empty = CodegenConfig {
+            layout_path: "   ".to_owned(),
+            window_path: None,
+        };
+        assert_eq!(
+            empty.validate().expect_err("empty").kind(),
+            SchemaValidationErrorKind::EmptyField
+        );
+    }
+
+    #[test]
+    fn project_without_a_codegen_block_reads_back_as_default() {
+        // Every project generated before the block existed looks like this.
+        let json = r#"{"schema_version":"2.0.0","meta":{"name":"Legacy"}}"#;
+        let project: ProjectV2 = serde_json::from_str(json).expect("parse legacy project");
+        assert_eq!(project.codegen.layout_path, DEFAULT_LAYOUT_PATH);
+        assert!(project.validate().is_ok());
+    }
+
+    #[test]
+    fn project_validation_rejects_a_traversing_codegen_path() {
+        let project = ProjectV2 {
+            // `ProjectMeta::derive(Default)` leaves `version` empty (the serde
+            // default only applies when deserializing), so set it explicitly —
+            // otherwise `meta` fails first and never reaches `codegen`.
+            meta: ProjectMeta {
+                name: "App".to_owned(),
+                version: "0.1.0".to_owned(),
+                ..ProjectMeta::default()
+            },
+            codegen: CodegenConfig {
+                layout_path: "../escape.rs".to_owned(),
+                window_path: None,
+            },
+            ..ProjectV2::default()
+        };
+        assert_eq!(
+            project.validate().expect_err("traversal").kind(),
+            SchemaValidationErrorKind::PathTraversal
+        );
     }
 }
