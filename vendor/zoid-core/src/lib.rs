@@ -1,11 +1,15 @@
 //! Shared domain types and diagnostics for Zoid.
 
+pub mod capabilities;
 pub mod gpui_migration;
 pub mod gpui_migration_checker;
 pub mod gpui_version;
 pub mod import;
+pub mod ir;
 pub mod migration;
+pub mod resolve;
 pub mod schema;
+pub mod targets;
 pub mod validation;
 pub mod zml;
 

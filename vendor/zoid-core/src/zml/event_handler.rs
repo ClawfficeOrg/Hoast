@@ -28,6 +28,27 @@ pub struct ZmlEventHandler {
     /// Parameter names for the handler closure, in declaration order.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub handler_params: Option<Vec<String>>,
+
+    /// Id of a document-level overlay (task 8.15.6) this handler opens.
+    ///
+    /// Overlays are opened imperatively rather than nested in the layout tree,
+    /// so a node's `click` or `secondary_click` handler carrying `open_overlay`
+    /// is the trigger — codegen emits a `handle.open(..)` call. Mutually
+    /// supplementary with `action_id` / `handler_code`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub open_overlay: Option<String>,
+
+    /// Id of a document-level overlay this handler closes.
+    ///
+    /// Codegen turns this into a visibility-toggle / `handle.close()` call.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub close_overlay: Option<String>,
+
+    /// Id of a screen (task 10.3.2) this handler navigates to: pushed on a
+    /// stack, selected in tabs or a split. Mutually supplementary with the
+    /// other fields.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub navigate: Option<String>,
 }
 
 impl ZmlEventHandler {
@@ -50,7 +71,54 @@ impl ZmlEventHandler {
             action_id,
             handler_code,
             handler_params,
+            open_overlay: None,
+            close_overlay: None,
+            navigate: None,
         })
+    }
+
+    /// Builder: sets the overlay id this handler opens (task 8.15.6).
+    #[must_use]
+    pub fn opening(mut self, id: impl Into<String>) -> Self {
+        self.open_overlay = Some(id.into());
+        self
+    }
+
+    /// Builder: sets the overlay id this handler closes (task 8.15.6).
+    #[must_use]
+    pub fn closing(mut self, id: impl Into<String>) -> Self {
+        self.close_overlay = Some(id.into());
+        self
+    }
+
+    /// Creates a handler whose only job is to open an overlay (task 8.15.6).
+    ///
+    /// Unlike [`Self::new`], no `action_id` / `handler_code` is required — the
+    /// overlay trigger *is* the body. Codegen turns `open_overlay` into a
+    /// `handle.open(..)` call.
+    pub fn opening_overlay(event_type: impl Into<String>, id: impl Into<String>) -> Self {
+        Self {
+            event_type: event_type.into(),
+            action_id: None,
+            handler_code: None,
+            handler_params: None,
+            open_overlay: Some(id.into()),
+            close_overlay: None,
+            navigate: None,
+        }
+    }
+
+    /// Creates a handler whose only job is to close an overlay (task 8.15.6).
+    pub fn closing_overlay(event_type: impl Into<String>, id: impl Into<String>) -> Self {
+        Self {
+            event_type: event_type.into(),
+            action_id: None,
+            handler_code: None,
+            handler_params: None,
+            open_overlay: None,
+            close_overlay: Some(id.into()),
+            navigate: None,
+        }
     }
 }
 
@@ -100,5 +168,33 @@ mod tests {
         let err =
             ZmlEventHandler::new("click", None, None, None).expect_err("should fail without body");
         assert_eq!(err.kind(), ZmlErrorKind::MissingEventHandler);
+    }
+
+    #[test]
+    fn open_overlay_builder_roundtrips() {
+        let h = ZmlEventHandler::new("click", Some("do_submit".to_owned()), None, None)
+            .expect("valid")
+            .opening("confirm");
+        assert_eq!(h.open_overlay.as_deref(), Some("confirm"));
+        assert!(h.close_overlay.is_none());
+        assert_eq!(roundtrip(&h), h);
+    }
+
+    #[test]
+    fn close_overlay_builder_roundtrips() {
+        let h = ZmlEventHandler::new("click", None, Some("cx".to_owned()), None)
+            .expect("valid")
+            .closing("confirm");
+        assert_eq!(h.close_overlay.as_deref(), Some("confirm"));
+        assert!(h.open_overlay.is_none());
+        assert_eq!(roundtrip(&h), h);
+    }
+
+    #[test]
+    fn overlay_fields_are_absent_by_default() {
+        let h = ZmlEventHandler::new("click", Some("a".to_owned()), None, None).expect("valid");
+        assert!(h.open_overlay.is_none());
+        assert!(h.close_overlay.is_none());
+        assert!(!toml::to_string(&h).expect("serialize").contains("overlay"));
     }
 }

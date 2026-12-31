@@ -1,5 +1,10 @@
 //! GPUI template conventions and reusable starter components for Zoid.
 
+// Generated code refers to this crate by name (`use zoid_gpui::*;`,
+// `zoid_gpui::Image::new(..)`), and `codegen_fixtures` compiles that output
+// verbatim *inside* this crate. Without this alias those paths are `E0432`.
+extern crate self as zoid_gpui;
+
 /// Returns the GPUI crate version targeted by current generated templates.
 #[must_use]
 pub const fn targeted_gpui_version() -> Option<&'static str> {
@@ -23,6 +28,13 @@ pub const MONO_FONT_FAMILY: &str = if cfg!(target_os = "windows") {
 pub mod animation;
 pub mod carousel;
 pub mod code_editor;
+/// Compile-checked codegen output. Gated on `terminal` like `gpu-canvas`:
+/// the Terminal fixture node needs the zoid-terminal component, and generated
+/// projects without a Terminal tab must not inherit its native toolchain.
+/// The workspace enables `terminal` by default, so plain `cargo build`
+/// still type-checks the fixture; generated projects opt in per template.
+#[cfg(feature = "terminal")]
+pub mod codegen_fixtures;
 pub mod debug_overlay;
 pub mod divider;
 pub mod dopesheet;

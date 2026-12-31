@@ -24,7 +24,10 @@ pub mod validation;
 
 pub use menu_schema::{MenuBarDef, MenuItemEntry, MenuItemSchema, MenuSection, MenuShortcut};
 pub use project::Project;
-pub use project_v2::{FeatureSet, OutputConfig, ProjectMeta, ProjectV2, TemplateRef};
+pub use project_v2::{
+    CodegenConfig, DEFAULT_LAYOUT_PATH, FeatureSet, OutputConfig, ProjectMeta, ProjectV2,
+    TemplateRef,
+};
 #[allow(deprecated)]
 pub use theme::{
     ColorPalette, ColorTokens, LegacyThemeTokens, MotionTokens, RadiusTokens, ShadowSet,

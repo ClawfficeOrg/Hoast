@@ -408,6 +408,7 @@ pub fn export_to_zml(report: &ScanReport, project_name: &str) -> ZmlDocument {
     };
 
     ZmlDocument {
+        overlays: None,
         zml_version: ZML_VERSION.to_owned(),
         window_title: report
             .detected_window_title
@@ -418,6 +419,11 @@ pub fn export_to_zml(report: &ScanReport, project_name: &str) -> ZmlDocument {
         theme_overrides: None,
         slots: None,
         bindings: None,
+        patterns: None,
+        actions: None,
+        variants: None,
+        screens: None,
+        navigation: None,
     }
 }
 

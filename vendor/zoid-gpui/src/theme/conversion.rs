@@ -28,19 +28,20 @@ use zoid_core::schema::ThemeTokens;
 pub fn theme_tokens_to_theme_color(tokens: &ThemeTokens, dark: bool) -> ThemeColor {
     let palette = tokens.colors_for(dark);
 
-    ThemeColor {
-        background: parse_hex_or_default(&palette.background, 0x202124),
-        secondary: parse_hex_or_default(&palette.surface, 0x2b2d31),
-        border: parse_hex_or_default(&palette.border, 0x464c56),
-        foreground: parse_hex_or_default(&palette.text, 0xf5f7fa),
-        muted_foreground: parse_hex_or_default(&palette.text_muted, 0xb6bfcc),
-        accent: parse_hex_or_default(&palette.accent, 0x7aa2ff),
-        accent_foreground: parse_hex_or_default(&palette.accent_text, 0x101216),
-        danger: parse_hex_or_default(&palette.danger, 0xff8a7a),
-        warning: parse_hex_or_default(&palette.warning, 0xf2c94c),
-        success: parse_hex_or_default(&palette.success, 0x72d6a4),
-        ..Default::default()
-    }
+    // `ThemeColor` is `#[non_exhaustive]` since gpui-kit 0.9.0: start from
+    // the default and assign, a struct literal no longer compiles.
+    let mut color = ThemeColor::default();
+    color.background = parse_hex_or_default(&palette.background, 0x202124);
+    color.secondary = parse_hex_or_default(&palette.surface, 0x2b2d31);
+    color.border = parse_hex_or_default(&palette.border, 0x464c56);
+    color.foreground = parse_hex_or_default(&palette.text, 0xf5f7fa);
+    color.muted_foreground = parse_hex_or_default(&palette.text_muted, 0xb6bfcc);
+    color.accent = parse_hex_or_default(&palette.accent, 0x7aa2ff);
+    color.accent_foreground = parse_hex_or_default(&palette.accent_text, 0x101216);
+    color.danger = parse_hex_or_default(&palette.danger, 0xff8a7a);
+    color.warning = parse_hex_or_default(&palette.warning, 0xf2c94c);
+    color.success = parse_hex_or_default(&palette.success, 0x72d6a4);
+    color
 }
 
 /// Parses a CSS hex color string (e.g. `"#3c82f6"`) to [`Hsla`].

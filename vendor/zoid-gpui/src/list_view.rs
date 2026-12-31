@@ -22,7 +22,7 @@
 //!
 //! ## Theming
 //!
-//! Colors are resolved from [`UiKitTokenDefaults`] via [`ListColors`].  Pass
+//! Colors are resolved from the active theme via [`ListColors`].  Pass
 //! `.dark(false)` to switch to the light palette.
 //!
 //! ## Numbering

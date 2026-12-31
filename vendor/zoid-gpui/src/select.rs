@@ -125,7 +125,7 @@ impl<T: Clone> SelectOption<T> {
 
 // ── SelectColors ──────────────────────────────────────────────────────────────
 
-/// Colors resolved from [`UiKitTokenDefaults`] for the [`Select`] component.
+/// Colors for the [`Select`] component, resolved from the active theme.
 ///
 /// Exposed so unit tests can verify token binding without constructing a full
 /// GPUI render context.

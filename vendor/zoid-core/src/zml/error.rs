@@ -68,6 +68,48 @@ pub enum ZmlErrorKind {
     TomlParse,
     /// TOML serialization failed.
     TomlSerialize,
+    /// JSON deserialization failed.
+    JsonParse,
+    /// JSON serialization failed.
+    JsonSerialize,
+    /// A `pattern_id` value was empty, over-long, or used an invalid charset.
+    InvalidPatternId,
+    /// A `pattern_id` referenced a pattern the document does not define.
+    UnknownPatternId,
+    /// Two patterns in a document shared an id.
+    DuplicatePatternId,
+    /// Pattern references formed a cycle, which would expand without bound.
+    PatternCycle,
+    /// A node tree exceeded the maximum depth explored during pattern
+    /// expansion.
+    PatternTooDeep,
+    /// An overlay `id` was empty, over-long, or not a valid Rust identifier.
+    InvalidOverlayId,
+    /// Two overlays in a document shared an id.
+    DuplicateOverlayId,
+    /// An overlay `kind` was not `Modal` or `Drawer`.
+    UnknownOverlayKind,
+    /// A node `id` was empty, over-long, or used an invalid charset.
+    InvalidNodeId,
+    /// Two nodes in one tree scope shared an `id`.
+    DuplicateNodeId,
+    /// An action or action-parameter name was not a Rust identifier, a
+    /// parameter had no type, or two actions mapped to one method.
+    InvalidActionName,
+    /// Two actions, or two parameters of one action, shared a name.
+    DuplicateActionName,
+    /// A handler's `action_id` named an action the `actions` table does not
+    /// declare.
+    UnknownActionId,
+    /// A `variants` entry was malformed: bad id, empty `when`, an override
+    /// that does zero or several things, or a missing node or pattern.
+    InvalidVariant,
+    /// Two variants at the same specificity disagreed about one node.
+    ConflictingVariants,
+    /// A `screens` or `navigation` entry was malformed: bad or duplicate
+    /// screen id, unknown screen in the order, bad `initial`, or a split
+    /// with fewer than two screens.
+    InvalidScreen,
 }
 
 impl From<toml::de::Error> for ZmlError {
