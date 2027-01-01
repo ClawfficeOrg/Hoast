@@ -44,6 +44,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   pulled into the Zoid parent workspace.
 
 ### Fixed
+
+- macOS builds now use a local GPUI backend compatible with stable Rust 1.97.1. No machine-local Cargo configuration is needed.
 - Both examples failed to build against `objc2`/`objc2-app-kit` 0.6/0.3 at
   HEAD: `NSApplicationActivationPolicyAccessory` → `::Accessory`,
   `NSStatusBar::systemStatusBar()` takes no `MainThreadMarker`, and most
