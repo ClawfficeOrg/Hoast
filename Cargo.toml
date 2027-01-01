@@ -34,3 +34,7 @@ gpui-kit = { version = "=0.11.0", features = ["test-support"] }
 # macOS: set LSUIElement = true in your app bundle's Info.plist to hide the
 # Dock icon. The runtime activation-policy call in main.rs handles the same
 # effect when running outside a bundle (e.g. `cargo run`).
+
+[patch.crates-io]
+# Keep the pinned GPUI backend compatible with stable Rust on macOS.
+gpui-pre-macos = { path = "vendor/gpui-pre-macos" }
